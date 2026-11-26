@@ -1711,5 +1711,11 @@ setupMusic();
 renderStats();
 load();
 unlockEffects();
+// With sw.js next to this page on a web server, the game keeps a copy of itself on the device
+// and opens without a network. Opened as a plain file, it simply does without.
+if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready)
+    .then(()=>caches.open("rummikub-offline-v1")).then(cache=>cache.add(location.origin+location.pathname)).catch(()=>{});
+}
 </script>
 </body></html>
