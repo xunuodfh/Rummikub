@@ -413,8 +413,10 @@ function newGame(random = Math.random) {
     [deck[i],deck[j]] = [deck[j],deck[i]];
   }
   const hands = names.map(() => deck.splice(-14));
-  return {hands,pool:deck,sets:[],opened:[false,false,false,false],turn:0,step:1,
-    passes:0,done:false,log:[{step:1,text:"已发牌，每人 14 张。由你先手。"}],last:[]};
+  // Any of the four seats may open the game.
+  const first = Math.floor(random()*names.length);
+  return {hands,pool:deck,sets:[],opened:[false,false,false,false],turn:first,step:1,
+    passes:0,done:false,log:[{step:1,text:"已发牌，每人 14 张。"+(first?names[first]+"先手。":"由你先手。")}],last:[]};
 }
 function validate(g, hand, sets) {
   const original = g.hands[g.turn];
@@ -948,7 +950,8 @@ function start(level=game?.difficulty) {
   rackRows=[[],[]];
   if(sortMode==="手动") sortMode="颜色";
   resetDraft();save();render();
-  cuePlayerTurn();
+  // Whoever opens the game: the player is cued, a bot is set going.
+  schedule();
 }
 function load() {
   try {
@@ -1577,7 +1580,7 @@ $("restart").onclick=()=>{
     [["继续本局"],["重新发牌",()=>start(select.value)]]);
 };
 $("rules").onclick=()=>modal("游戏规则",[
-  "共 106 张牌，四人各拿 14 张。你先手，三位机器人依次行动，最先出完手牌者获胜。",
+  "共 106 张牌，四人各拿 14 张。每局随机一人先手，之后按你、阿松、小蓝、栗子的顺序轮流行动，最先出完手牌者获胜。",
   "顺子由至少 3 张同色连续数字组成，1 只能接在 2 前面。同数组由 3 或 4 张数字相同、颜色各异的牌组成。",
   "首次出牌称为破冰，只能用手牌，单组或多组合计至少 30 点。从下一个自己的回合起，可以接牌或拆组重排，结束时所有牌都须成组，且至少打出 1 张手牌。",
   "用鼠标或手指拖牌：拖到桌面空白处新建一组，拖到已有牌组接牌，拖到另一组即可拆组重排。点选多张后拖其中一张，可以一起移动。刚打出的手牌可以拖回牌架。",
